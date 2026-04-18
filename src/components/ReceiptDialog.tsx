@@ -240,7 +240,7 @@ export const ReceiptDialog = ({ receiptUrl, filename, trigger }: ReceiptDialogPr
                           document.body.removeChild(a);
                           URL.revokeObjectURL(blobUrl);
                         } catch (err) {
-                          if (import.meta.env.DEV) {
+                          if (process.env.NODE_ENV === 'development') {
                           console.error('Failed to download receipt', err);
                           }
                         }
@@ -284,7 +284,7 @@ export const ReceiptDialog = ({ receiptUrl, filename, trigger }: ReceiptDialogPr
                     document.body.removeChild(a);
                     URL.revokeObjectURL(blobUrl);
                   } catch (err) {
-                          if (import.meta.env.DEV) {
+                          if (process.env.NODE_ENV === 'development') {
                     console.error('Failed to download receipt', err);
                           }
                   }

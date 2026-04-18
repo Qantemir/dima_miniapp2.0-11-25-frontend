@@ -41,15 +41,12 @@ export const AdminBroadcastPage = () => {
         message: formData.message,
         segment: 'all',
       });
-      
-      // Формируем детальное сообщение о результатах рассылки
-      let message = `Рассылка завершена!\n\n`;
-      message += `Всего клиентов: ${result.total_count}\n`;
-      message += `Доставлено: ${result.sent_count}`;
-      if (result.failed_count > 0) {
-        message += `\nОшибок: ${result.failed_count} (недоступные клиенты удалены из базы)`;
-      }
-      
+
+      const total = result.total_count ?? 0;
+      const message = total > 0
+        ? `Рассылка запущена! Получателей: ${total}. Сообщения отправляются в фоне.`
+        : 'Рассылка запущена! Сообщения отправляются в фоне.';
+
       toast.success(message);
       setFormData({
         title: '',
@@ -84,6 +81,7 @@ export const AdminBroadcastPage = () => {
                     setFormData(prev => ({ ...prev, title: event.target.value }))
                   }
                   placeholder="Например, Черная пятница"
+                  disabled={sending}
                 />
               </div>
 
@@ -98,14 +96,9 @@ export const AdminBroadcastPage = () => {
                       message: event.target.value,
                     }))
                   }
-                  onInput={event =>
-                    setFormData(prev => ({
-                      ...prev,
-                      message: (event.target as HTMLTextAreaElement).value,
-                    }))
-                  }
                   placeholder="Расскажите клиентам о новостях и акциях"
                   inputMode="text"
+                  disabled={sending}
                 />
               </div>
 

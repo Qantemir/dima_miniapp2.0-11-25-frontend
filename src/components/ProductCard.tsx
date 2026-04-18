@@ -1,6 +1,6 @@
 import { useState, memo } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Minus } from '@/components/icons';
+import { Plus, Minus, Package } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { HoverScale } from '@/components/animations';
@@ -45,7 +45,7 @@ export const ProductCard = ({
   if (!hasVariants) {
     return (
       <Card className="w-full overflow-hidden border-border bg-card rounded-2xl shadow-sm h-full opacity-60">
-        {displayImage && (
+        {displayImage ? (
           <div className="aspect-[4/3] w-full overflow-hidden bg-muted" role="img" aria-label={`Изображение товара ${product.name}`}>
             <img
               src={displayImage}
@@ -55,6 +55,17 @@ export const ProductCard = ({
               className="h-full w-full object-cover"
               onError={() => setImageError(true)}
             />
+          </div>
+        ) : (
+          <div
+            className="aspect-[4/3] w-full overflow-hidden bg-muted flex items-center justify-center"
+            role="img"
+            aria-label={`Нет фото товара ${product?.name || ''}`.trim()}
+          >
+            <div className="flex flex-col items-center gap-1 text-muted-foreground">
+              <Package className="h-8 w-8" />
+              <span className="text-xs">Нет фото</span>
+            </div>
           </div>
         )}
         <div className="p-3 space-y-3">
@@ -116,8 +127,8 @@ export const ProductCard = ({
   return (
     <HoverScale>
       <Card className="w-full overflow-hidden border-border bg-card rounded-2xl shadow-sm h-full transition-shadow hover:shadow-md">
-        {displayImage && (
-          <motion.div 
+        {displayImage ? (
+          <motion.div
             className="aspect-[3/2] w-full overflow-hidden bg-muted"
             whileHover={{ scale: 1.05 }}
             transition={{ duration: 0.3 }}
@@ -134,6 +145,17 @@ export const ProductCard = ({
               onError={() => setImageError(true)}
             />
           </motion.div>
+        ) : (
+          <div
+            className="aspect-[3/2] w-full overflow-hidden bg-muted flex items-center justify-center"
+            role="img"
+            aria-label={`Нет фото товара ${product?.name || ''}`.trim()}
+          >
+            <div className="flex flex-col items-center gap-1 text-muted-foreground">
+              <Package className="h-8 w-8" />
+              <span className="text-xs">Нет фото</span>
+            </div>
+          </div>
         )}
       
       <article className="p-3 sm:p-4 space-y-3">
