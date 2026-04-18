@@ -1,6 +1,6 @@
  'use client';
 
-import { createContext, useContext, useMemo, useState, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 
 type AdminViewContextValue = {
   forceClientView: boolean;
@@ -12,17 +12,13 @@ export const AdminViewContext = createContext<AdminViewContextValue | undefined>
 export const AdminViewProvider = ({ children }: { children: ReactNode }) => {
   const [forceClientView, setForceClientView] = useState<boolean>(false);
 
-  // Оптимизированная мемоизация с useCallback для setForceClientView
-  const setForceClientViewMemo = useCallback((value: boolean) => {
-    setForceClientView(value);
-  }, []);
-
-  const value = useMemo(
+  // setForceClientView — стабильная ссылка от useState, дополнительная обёртка useCallback не нужна.
+  const value = useMemo<AdminViewContextValue>(
     () => ({
       forceClientView,
-      setForceClientView: setForceClientViewMemo,
+      setForceClientView,
     }),
-    [forceClientView, setForceClientViewMemo],
+    [forceClientView],
   );
 
   return <AdminViewContext.Provider value={value}>{children}</AdminViewContext.Provider>;

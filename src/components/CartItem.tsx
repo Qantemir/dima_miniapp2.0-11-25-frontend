@@ -7,31 +7,44 @@ import type { CartItem as CartItemType } from '@/types/api';
 
 interface CartItemProps {
   item: CartItemType;
-  onUpdateQuantity: (itemId: string, quantity: number) => void;
-  onRemove: (itemId: string) => void;
+  onUpdateQuantity: (itemId: string, quantity: number) => void | Promise<void>;
+  onRemove: (itemId: string) => void | Promise<void>;
 }
 
-const CartItem = ({ item, onUpdateQuantity, onRemove }: CartItemProps) => {
+export const CartItem = ({ item, onUpdateQuantity, onRemove }: CartItemProps) => {
   const [imageError, setImageError] = useState(false);
+  const [busy, setBusy] = useState(false);
   const totalPrice = (item?.price ?? 0) * (item?.quantity ?? 0);
 
-  const handleDecrease = useCallback(() => {
+  const handleDecrease = useCallback(async () => {
+    if (busy) return;
     if (!item?.id) return;
     const quantity = item.quantity ?? 0;
-    if (quantity > 1) {
-      onUpdateQuantity(item.id, quantity - 1);
-    } else {
-      onRemove(item.id);
+    setBusy(true);
+    try {
+      if (quantity > 1) {
+        await onUpdateQuantity(item.id, quantity - 1);
+      } else {
+        await onRemove(item.id);
+      }
+    } finally {
+      setBusy(false);
     }
-  }, [item?.id, item?.quantity, onUpdateQuantity, onRemove]);
+  }, [busy, item?.id, item?.quantity, onUpdateQuantity, onRemove]);
 
-  const handleIncrease = useCallback(() => {
+  const handleIncrease = useCallback(async () => {
+    if (busy) return;
     if (!item?.id) return;
     const quantity = item.quantity ?? 0;
     if (quantity < 50) {
-      onUpdateQuantity(item.id, quantity + 1);
+      setBusy(true);
+      try {
+        await onUpdateQuantity(item.id, quantity + 1);
+      } finally {
+        setBusy(false);
+      }
     }
-  }, [item?.id, item?.quantity, onUpdateQuantity]);
+  }, [busy, item?.id, item?.quantity, onUpdateQuantity]);
 
   const handleRemove = useCallback(() => {
     if (!item?.id) return;
@@ -89,7 +102,8 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }: CartItemProps) => {
                 variant="ghost"
                 className="h-9 w-9 sm:h-8 sm:w-8 rounded-l-lg rounded-r-none"
                 onClick={handleDecrease}
-                disabled={(item?.quantity ?? 0) <= 1}
+                disabled={busy || (item?.quantity ?? 0) <= 1}
+                aria-busy={busy}
               >
                 <Minus className="h-4 w-4" />
               </Button>
@@ -101,7 +115,8 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }: CartItemProps) => {
                 variant="ghost"
                 className="h-9 w-9 sm:h-8 sm:w-8 rounded-r-lg rounded-l-none"
                 onClick={handleIncrease}
-                disabled={(item?.quantity ?? 0) >= 50}
+                disabled={busy || (item?.quantity ?? 0) >= 50}
+                aria-busy={busy}
               >
                 <Plus className="h-4 w-4" />
               </Button>

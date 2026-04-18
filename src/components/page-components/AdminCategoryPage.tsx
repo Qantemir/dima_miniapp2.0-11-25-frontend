@@ -29,7 +29,7 @@ import { api } from '@/lib/api';
 import { showPopup } from '@/lib/telegram';
 import { toast } from '@/lib/toast';
 import { compressImages } from '@/lib/image-compression';
-import type { CatalogResponse, Category, Product, ProductPayload, ProductVariant } from '@/types/api';
+import type { AdminCategoryDetail, CatalogResponse, Category, Product, ProductPayload, ProductVariant } from '@/types/api';
 import { Seo } from '@/components/Seo';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAdminGuard } from '@/hooks/useAdminGuard';
@@ -69,18 +69,21 @@ export const AdminCategoryPage = () => {
   const {
     data: categoryData,
     isLoading: categoryLoading,
-  } = useQuery({
+    error: categoryError,
+  } = useQuery<AdminCategoryDetail, Error>({
     queryKey: queryKeys.adminCategory(categoryId!),
     queryFn: fetchCategory,
     enabled: isAuthorized && Boolean(categoryId),
-    staleTime: 2 * 60 * 1000, // 2 минуты (увеличено с 30 секунд)
-    gcTime: 10 * 60 * 1000, // 10 минут кэш
-    onError: error => {
-      const message = error instanceof Error ? error.message : 'Не удалось загрузить категорию';
-      toast.error(message);
-      navigate('/admin/catalog');
-    },
+    staleTime: 2 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   });
+
+  useEffect(() => {
+    if (!categoryError) return;
+    const message = categoryError instanceof Error ? categoryError.message : 'Не удалось загрузить категорию';
+    toast.error(message);
+    navigate('/admin/catalog');
+  }, [categoryError, navigate]);
 
   const category = categoryData?.category ?? null;
   const products = categoryData?.products ?? [];

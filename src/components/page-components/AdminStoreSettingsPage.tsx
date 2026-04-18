@@ -137,7 +137,6 @@ export const AdminStoreSettingsPage = () => {
                     rows={4}
                     value={message}
                     onChange={event => setMessage(event.target.value)}
-                    onInput={event => setMessage((event.target as HTMLTextAreaElement).value)}
                     placeholder="Например: Мы временно не принимаем заказы. Вернёмся завтра!"
                     disabled={saving}
                     className="resize-none bg-background text-foreground placeholder:text-muted-foreground"

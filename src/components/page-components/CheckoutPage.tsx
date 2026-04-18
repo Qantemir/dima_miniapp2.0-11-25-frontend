@@ -57,8 +57,20 @@ export const CheckoutPage = () => {
   const headerTopOffset = 'calc(env(safe-area-inset-top, 0px) + var(--tg-header-height, 0px))';
 
   const handleSubmit = useCallback(async () => {
-    if (!formData.name || !formData.phone || !formData.address) {
-      toast.warning('Пожалуйста, заполните все обязательные поля');
+    if (submitting) {
+      return;
+    }
+
+    const trimmedName = formData.name?.trim() ?? '';
+    const trimmedPhone = formData.phone?.trim() ?? '';
+    const trimmedAddress = formData.address?.trim() ?? '';
+    if (!trimmedName || !trimmedPhone || !trimmedAddress) {
+      toast.warning('Заполните имя, телефон и адрес доставки');
+      return;
+    }
+    const phoneDigits = trimmedPhone.replace(/[^\d+]/g, '');
+    if (phoneDigits.replace(/\D/g, '').length < 7) {
+      toast.warning('Введите корректный номер телефона');
       return;
     }
 
@@ -81,9 +93,9 @@ export const CheckoutPage = () => {
 
     try {
       const order = await api.createOrder({
-        name: formData.name,
-        phone: formData.phone,
-        address: formData.address,
+        name: trimmedName,
+        phone: trimmedPhone,
+        address: trimmedAddress,
         comment: formData.comment,
         payment_receipt: paymentReceipt,
       });
@@ -96,7 +108,7 @@ export const CheckoutPage = () => {
     } finally {
       setSubmitting(false);
     }
-  }, [formData, paymentReceipt, storeStatus?.is_sleep_mode, storeStatus?.sleep_message, cartSummary, navigate]);
+  }, [submitting, formData, paymentReceipt, storeStatus?.is_sleep_mode, storeStatus?.sleep_message, cartSummary, navigate]);
 
   const handleBack = useCallback(() => navigate('/cart'), [navigate]);
   

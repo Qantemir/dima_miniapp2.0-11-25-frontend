@@ -3,5 +3,5 @@
  */
 
 export * from './api';
-export * from './telegram.d';
+// telegram.d.ts declares globals — no re-export needed
 

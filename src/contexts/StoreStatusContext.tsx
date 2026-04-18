@@ -1,6 +1,6 @@
  'use client';
 
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useStoreStatus as useStoreStatusService } from '@/hooks/useStoreStatus';
 import type { StoreStatus } from '@/types/api';
 
@@ -12,10 +12,15 @@ type StoreStatusContextValue = {
 
 const StoreStatusContext = createContext<StoreStatusContextValue | undefined>(undefined);
 export function StoreStatusProvider({ children }: { children: ReactNode }) {
-  const storeStatus = useStoreStatusService();
+  const { status, loading, refresh } = useStoreStatusService();
+
+  const value = useMemo<StoreStatusContextValue>(
+    () => ({ status, loading, refresh }),
+    [status, loading, refresh],
+  );
 
   return (
-    <StoreStatusContext.Provider value={storeStatus}>
+    <StoreStatusContext.Provider value={value}>
       {children}
     </StoreStatusContext.Provider>
   );

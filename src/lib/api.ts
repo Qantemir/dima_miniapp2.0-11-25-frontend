@@ -80,10 +80,8 @@ class ApiClient {
       const isLargeRequest = endpoint.includes('/catalog') || endpoint.includes('/admin/orders');
       const isBroadcastRequest = endpoint.includes('/admin/broadcast');
       const isDeleteRequest = options?.method === 'DELETE';
-      // DELETE запросы обычно быстрые, используем меньший таймаут
-      // Большие запросы (каталог, заказы) требуют больше времени
-      // Рассылка может занимать много времени в зависимости от количества клиентов
-      const timeout = isBroadcastRequest ? 120_000 : isLargeRequest ? 8_000 : isDeleteRequest ? 3_000 : 5_000;
+      // Рассылка теперь уходит в фон на сервере и отвечает мгновенно — хватает 15с.
+      const timeout = isBroadcastRequest ? 15_000 : isLargeRequest ? 8_000 : isDeleteRequest ? 3_000 : 5_000;
       timeoutId = setTimeout(() => controller.abort(), timeout);
 
       // Оптимизированная обработка заголовков

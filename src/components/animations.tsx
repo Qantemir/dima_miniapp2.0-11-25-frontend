@@ -27,19 +27,21 @@ export const fadeInRight: Variants = {
 };
 
 // Общие настройки для анимаций
+const EASE_IN_OUT: [number, number, number, number] = [0.4, 0, 0.2, 1];
+
 export const defaultTransition = {
   duration: 0.3,
-  ease: [0.4, 0, 0.2, 1], // ease-in-out
+  ease: EASE_IN_OUT,
 };
 
 export const fastTransition = {
   duration: 0.2,
-  ease: [0.4, 0, 0.2, 1],
+  ease: EASE_IN_OUT,
 };
 
 export const slowTransition = {
   duration: 0.5,
-  ease: [0.4, 0, 0.2, 1],
+  ease: EASE_IN_OUT,
 };
 
 // Компонент для анимации списка с задержкой

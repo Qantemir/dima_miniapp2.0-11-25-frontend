@@ -26,6 +26,9 @@ export const AdminOrdersPage = () => {
   const [selectedStatus, setSelectedStatus] = useState<OrderStatus | 'all'>('all');
   const isAuthorized = useAdminGuard('/');
 
+  // Стабилизируем queryKey, чтобы ссылка не пересоздавалась каждый рендер
+  const queryKey = useMemo(() => ['admin-orders', selectedStatus] as const, [selectedStatus]);
+
   const {
     data,
     isLoading: ordersLoading,
@@ -35,7 +38,7 @@ export const AdminOrdersPage = () => {
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ['admin-orders', selectedStatus],
+    queryKey,
     queryFn: ({ pageParam }) => {
       const params: { status?: string; cursor?: string } = {};
       if (selectedStatus !== 'all') params.status = selectedStatus;

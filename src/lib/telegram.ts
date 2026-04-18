@@ -6,6 +6,7 @@ let cachedInitData: string | null = null;
 let waitForInitDataPromise: Promise<string | null> | null = null;
 let activeMainButtonHandler: (() => void) | null = null;
 let swipePreventionCleanup: (() => void) | null = null;
+let _resizeListenerAttached = false;
 
 const hasTelegramInitContext = (tg?: TelegramWebApp | null): tg is TelegramWebApp => {
   if (!tg) {
@@ -72,19 +73,23 @@ const serializeInitDataUnsafe = (
     return null;
   }
 
-  const params = new URLSearchParams();
-  Object.entries(initData as unknown as Record<string, unknown>).forEach(([key, value]) => {
-    if (value === undefined || value === null) {
-      return;
-    }
-    if (typeof value === 'object') {
-      params.set(key, JSON.stringify(value));
-      return;
-    }
-    params.set(key, String(value));
-  });
+  try {
+    const params = new URLSearchParams();
+    Object.entries(initData as unknown as Record<string, unknown>).forEach(([key, value]) => {
+      if (value === undefined || value === null) {
+        return;
+      }
+      if (typeof value === 'object') {
+        params.set(key, JSON.stringify(value));
+        return;
+      }
+      params.set(key, String(value));
+    });
 
-  return params.toString();
+    return params.toString();
+  } catch {
+    return null;
+  }
 };
 
 const persistInitData = (value: string) => {
@@ -105,7 +110,8 @@ const readStoredInitData = (): string | null => {
 
 const resolveTelegramInitData = (): string | null => {
   const tg = getTelegram();
-  const direct = tg?.initData?.trim();
+  const direct =
+    typeof tg?.initData === 'string' ? tg.initData.trim() : undefined;
   if (direct) {
     return direct;
   }
@@ -265,7 +271,11 @@ export const initTelegram = () => {
     }
     
     // Также обновляем при изменении размера окна (fallback)
-    window.addEventListener('resize', setHeaderOffset);
+    // Guard against double-attach since this is module-level/singleton init
+    if (!_resizeListenerAttached) {
+      window.addEventListener('resize', setHeaderOffset);
+      _resizeListenerAttached = true;
+    }
 
     if (swipePreventionCleanup) {
       swipePreventionCleanup();
@@ -525,18 +535,21 @@ export const getRequestAuthHeaders = (): Record<string, string> => {
   let realUserId = tg?.initDataUnsafe?.user?.id;
   
   // Если ID нет, пытаемся получить из initData
-  if (!realUserId && tg?.initData) {
+  if (!realUserId && typeof tg?.initData === 'string' && tg.initData) {
     try {
       // Оптимизированный парсинг - ищем 'user=' напрямую
       const userMatch = tg.initData.match(/user=([^&]+)/);
-      if (userMatch) {
+      if (userMatch && userMatch[1]) {
         const user = JSON.parse(decodeURIComponent(userMatch[1]));
-          realUserId = user?.id;
+        const parsedId = user?.id;
+        if (typeof parsedId === 'number' || typeof parsedId === 'string') {
+          realUserId = parsedId as typeof realUserId;
         }
-    } catch {
-        // Игнорируем ошибки парсинга
       }
+    } catch {
+      // Игнорируем ошибки парсинга - realUserId остаётся прежним (не утекает)
     }
+  }
     
   // Кэшируем результат
   cachedAuthHeaders = realUserId ? { 'X-Dev-User-Id': realUserId.toString() } : {};
